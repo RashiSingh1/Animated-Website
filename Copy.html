@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Montara — Hill Stations</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    :root {
+      --accent: #24d295;
+      --accent-dim: rgba(36,210,149,0.15);
+      --bg: #111;
+      --bg2: #1a1a1a;
+      --bg3: rgb(33,33,34);
+      --text: #fff;
+      --muted: #aaa;
+    }
+
+    body { background: var(--bg); font-family: 'DM Sans', sans-serif; color: var(--text); overflow-x: hidden; }
+
+    /* ── HAMBURGER NAV ── */
+    header { background: #000; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    nav { display: flex; justify-content: space-between; align-items: center; padding: 14px 40px; }
+    .logo { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--accent); letter-spacing: 1px; }
+    .nav-links { display: flex; gap: 10px; flex-wrap: wrap; }
+    .nav-links button {
+      height: 30px; padding: 0 14px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: transparent; color: var(--muted);
+      border-radius: 6px; font-size: 12px; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .nav-links button:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; }
+    .hamburger span { width: 24px; height: 2px; background: white; border-radius: 2px; transition: all 0.3s; display: block; }
+    .hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+    .mobile-menu {
+      display: none; flex-direction: column; gap: 8px; padding: 16px 40px 20px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      animation: slideDown 0.25s ease;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu button {
+      background: transparent; border: 1px solid rgba(255,255,255,0.1);
+      color: var(--muted); padding: 10px 16px; border-radius: 8px;
+      font-size: 14px; cursor: pointer; text-align: left; transition: all 0.2s;
+    }
+    .mobile-menu button:hover { border-color: var(--accent); color: var(--accent); }
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ── HERO ── */
+    .hero-section {
+      background: linear-gradient(to bottom, #000 0%, rgb(21,21,21) 100%);
+      padding: 60px 100px 70px;
+    }
+    .hero-section h1 { font-family: 'Playfair Display', serif; font-size: 42px; line-height: 1.2; margin-bottom: 16px; }
+    .hero-section p { color: var(--muted); font-size: 16px; max-width: 600px; line-height: 1.7; }
+
+    /* ── SEARCH BAR (NEW JS FEATURE) ── */
+    .search-wrap {
+      background: var(--bg); padding: 30px 100px 0;
+      display: flex; align-items: center; gap: 16px;
+    }
+    .search-box {
+      position: relative; flex: 1; max-width: 440px;
+    }
+    .search-box input {
+      width: 100%; padding: 13px 20px 13px 46px;
+      background: var(--bg2); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 30px; color: white; font-size: 15px; outline: none;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .search-box input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
+    .search-box input::placeholder { color: #666; }
+    .search-icon {
+      position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+      color: #555; font-size: 16px; pointer-events: none;
+    }
+    .search-count { color: var(--muted); font-size: 13px; }
+
+    /* ── DESTINATIONS GRID ── */
+    .top-destinations {
+      background: rgb(21,21,21); display: grid;
+      grid-template-columns: repeat(3, 1fr); gap: 28px; padding: 40px 100px 70px;
+    }
+    .Cards {
+      background: var(--bg3); border-radius: 12px; padding: 18px 18px 24px;
+      border: 1px solid rgba(255,255,255,0.05);
+      opacity: 0; transform: translateY(30px);
+      transition: opacity 0.55s ease, transform 0.55s ease, box-shadow 0.3s, border-color 0.3s;
+    }
+    .Cards.visible { opacity: 1; transform: translateY(0); }
+    .Cards:hover { box-shadow: 0 12px 40px rgba(0,0,0,0.5); border-color: rgba(36,210,149,0.25); transform: translateY(-4px) scale(1.01) !important; }
+    .Cards img { width: 100%; height: 200px; object-fit: cover; border-radius: 8px; }
+    .Cards h1 { font-size: 20px; margin-top: 14px; font-family: 'Playfair Display', serif; }
+    .shortPara { color: var(--muted); padding-top: 6px; font-size: 14px; line-height: 1.5; }
+    .sep { height: 0.5px; background: rgba(255,255,255,0.1); margin: 14px 0; }
+    .Explore {
+      display: flex; justify-content: center; align-items: center;
+      width: 120px; height: 38px; margin: 0 auto;
+      border: 1px solid var(--accent); border-radius: 7px;
+      background: transparent; color: white; text-decoration: none;
+      font-size: 14px; transition: all 0.25s;
+    }
+    .Explore:hover { background: var(--accent); color: #000; font-weight: 600; }
+    .no-results {
+      grid-column: 1/-1; text-align: center; padding: 60px 0;
+      color: var(--muted); font-size: 16px; display: none;
+    }
+    .no-results.show { display: block; }
+
+    /* ── WHY SECTION ── */
+    .why { padding: 80px 100px; background: #000; text-align: center; }
+    .why > h1 { font-size: 34px; font-family: 'Playfair Display', serif; margin-bottom: 50px; }
+    .why-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 28px; }
+    .why-card {
+      background: rgba(255,255,255,0.04); backdrop-filter: blur(10px);
+      border-radius: 14px; padding: 30px;
+      border: 1px solid rgba(255,255,255,0.08); transition: 0.35s;
+    }
+    .why-card:hover { transform: translateY(-8px); border-color: var(--accent); }
+    .why-card h3 { margin-bottom: 10px; font-size: 17px; }
+    .why-card p { color: #ccc; font-size: 14px; line-height: 1.6; }
+
+    /* ── CTA ── */
+    .cta { padding: 90px 20px; text-align: center; background: radial-gradient(circle at center, #0d1a14, #000); }
+    .cta h1 { font-size: 38px; font-family: 'Playfair Display', serif; margin-bottom: 14px; }
+    .cta p { color: #bbb; margin-bottom: 28px; font-size: 16px; }
+    .cta button {
+      padding: 13px 32px; border-radius: 30px; border: none;
+      background: var(--accent); color: #000; font-weight: 600;
+      font-size: 15px; cursor: pointer; transition: 0.3s;
+    }
+    .cta button:hover { transform: scale(1.07); box-shadow: 0 0 24px rgba(36,210,149,0.4); }
+
+    /* ── LIGHTBOX (NEW JS FEATURE) ── */
+    .lightbox-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.92); z-index: 999;
+      justify-content: center; align-items: center;
+      flex-direction: column; gap: 20px;
+    }
+    .lightbox-overlay.active { display: flex; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .lightbox-img { max-width: 85vw; max-height: 75vh; border-radius: 10px; object-fit: contain; }
+    .lightbox-caption { color: #ccc; font-size: 14px; letter-spacing: 1px; }
+    .lightbox-close {
+      position: absolute; top: 20px; right: 28px;
+      color: white; font-size: 28px; cursor: pointer; line-height: 1;
+      opacity: 0.7; transition: opacity 0.2s;
+    }
+    .lightbox-close:hover { opacity: 1; }
+    .lightbox-nav {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      color: white; font-size: 32px; cursor: pointer;
+      background: rgba(255,255,255,0.1); border: none;
+      width: 48px; height: 48px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s;
+    }
+    .lightbox-nav:hover { background: rgba(36,210,149,0.3); }
+    .lightbox-prev { left: 20px; }
+    .lightbox-next { right: 20px; }
+
+    /* ── DEMO GALLERY ── */
+    .demo-gallery { padding: 60px 100px; background: var(--bg2); }
+    .demo-gallery h2 { font-family: 'Playfair Display', serif; font-size: 28px; margin-bottom: 6px; }
+    .demo-gallery .sub { color: var(--muted); font-size: 13px; margin-bottom: 30px; }
+    .gallery-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+    .gallery-grid img {
+      width: 100%; height: 160px; object-fit: cover; border-radius: 8px;
+      cursor: pointer; transition: transform 0.3s, opacity 0.3s;
+    }
+    .gallery-grid img:hover { transform: scale(1.04); opacity: 0.85; }
+
+    /* ── CONTACT FORM (NEW JS FEATURE) ── */
+    .contact-section { padding: 80px 100px; background: #000; }
+    .contact-section h2 { font-family: 'Playfair Display', serif; font-size: 32px; margin-bottom: 8px; }
+    .contact-section .sub { color: var(--muted); font-size: 14px; margin-bottom: 40px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 700px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1/-1; }
+    .form-group label { font-size: 13px; color: var(--muted); }
+    .form-group input, .form-group textarea {
+      background: var(--bg2); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 8px; padding: 12px 14px; color: white; font-size: 14px;
+      outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .form-group input:focus, .form-group textarea:focus {
+      border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim);
+    }
+    .form-group textarea { resize: vertical; min-height: 110px; }
+    .field-error { font-size: 12px; color: #f87171; min-height: 16px; }
+    .form-group input.err, .form-group textarea.err { border-color: #f87171; }
+    .submit-btn {
+      grid-column: 1/-1; padding: 13px; border-radius: 10px; border: none;
+      background: var(--accent); color: #000; font-weight: 600; font-size: 15px;
+      cursor: pointer; transition: all 0.25s; max-width: 200px;
+    }
+    .submit-btn:hover { transform: scale(1.04); box-shadow: 0 0 20px var(--accent-dim); }
+    .success-msg {
+      display: none; grid-column: 1/-1;
+      background: rgba(36,210,149,0.1); border: 1px solid var(--accent);
+      border-radius: 10px; padding: 16px 20px; color: var(--accent);
+      font-size: 14px;
+    }
+    .success-msg.show { display: block; animation: fadeIn 0.3s ease; }
+
+    /* ── SCROLL PROGRESS BAR (BONUS) ── */
+    .progress-bar {
+      position: fixed; top: 0; left: 0; height: 3px;
+      background: var(--accent); z-index: 9999;
+      width: 0%; transition: width 0.1s linear;
+    }
+
+    /* ── FOOTER ── */
+    footer { background: #0a0a0a; color: #ccc; padding: 60px 100px 20px; border-top: 1px solid rgba(255,255,255,0.07); }
+    .footer-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 40px; }
+    footer h2 { color: white; font-family: 'Playfair Display', serif; font-size: 22px; margin-bottom: 12px; }
+    footer h3 { color: white; margin-bottom: 12px; font-size: 15px; }
+    footer p { font-size: 13px; line-height: 1.6; }
+    footer ul { list-style: none; }
+    footer ul li { margin-bottom: 9px; }
+    footer ul li a { color: #aaa; text-decoration: none; font-size: 13px; transition: color 0.2s; }
+    footer ul li a:hover { color: var(--accent); }
+    .footer-icons a { color: #aaa; text-decoration: none; margin-right: 12px; font-size: 13px; transition: color 0.2s; }
+    .footer-icons a:hover { color: var(--accent); }
+    .footer-bottom { text-align: center; margin-top: 40px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.07); font-size: 13px; color: #555; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      nav { padding: 14px 24px; }
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .mobile-menu { padding: 16px 24px 20px; }
+      .hero-section, .search-wrap, .top-destinations, .why, .demo-gallery, .contact-section { padding-left: 24px; padding-right: 24px; }
+      .top-destinations { grid-template-columns: repeat(2,1fr); }
+      .why-grid { grid-template-columns: 1fr; }
+      .gallery-grid { grid-template-columns: repeat(2,1fr); }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 580px) {
+      .top-destinations { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-group.full { grid-column: 1; }
+      .submit-btn { grid-column: 1; }
+      .gallery-grid { grid-template-columns: repeat(2,1fr); }
+      .hero-section h1 { font-size: 28px; }
+    }
+
+    /* ── JS FEATURE LABELS ── */
+    .js-badge {
+      display: inline-block; font-size: 10px; padding: 2px 8px;
+      background: rgba(36,210,149,0.15); color: var(--accent);
+      border: 1px solid rgba(36,210,149,0.3); border-radius: 20px;
+      margin-left: 10px; vertical-align: middle; font-weight: 500; letter-spacing: 0.5px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- SCROLL PROGRESS BAR -->
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- LIGHTBOX -->
+<div class="lightbox-overlay" id="lightbox">
+  <span class="lightbox-close" id="lbClose">✕</span>
+  <button class="lightbox-nav lightbox-prev" id="lbPrev">‹</button>
+  <img class="lightbox-img" id="lbImg" src="" alt="" />
+  <div class="lightbox-caption" id="lbCaption"></div>
+  <button class="lightbox-nav lightbox-next" id="lbNext">›</button>
+</div>
+
+<!-- HEADER -->
+<header>
+  <nav>
+    <div class="logo">Montara</div>
+    <div class="nav-links">
+      <button>Flights</button>
+      <button>Hotels</button>
+      <button>Homestays &amp; Villas</button>
+      <button>Holiday Packages</button>
+      <button>Trains</button>
+      <button>Buses</button>
+      <button>Cabs</button>
+      <button>Visa</button>
+    </div>
+    <div class="hamburger" id="hamburger">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+  <div class="mobile-menu" id="mobileMenu">
+    <button>Flights</button>
+    <button>Hotels</button>
+    <button>Homestays &amp; Villas</button>
+    <button>Holiday Packages</button>
+    <button>Trains</button>
+    <button>Buses</button>
+    <button>Cabs</button>
+    <button>Visa</button>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero-section">
+  <h1>Hill Stations to Visit for a<br>rejuvenating trip in Nature's Lap</h1>
+  <p>Breathe in the fresh mountain air, treat your eyes to the spectacular views and lose yourself in the charming ambience to feel refreshed from within.</p>
+</div>
+
+<!-- SEARCH BAR -->
+<div class="search-wrap" id="destinations">
+  <div class="search-box">
+    <span class="search-icon">⌕</span>
+    <input type="text" id="searchInput" placeholder="Search destinations... (try 'Kashmir', 'Leh')" />
+  </div>
+  <span class="search-count" id="searchCount">9 destinations</span>
+  <span class="js-badge">JS Feature</span>
+</div>
+
+<!-- DESTINATIONS GRID -->
+<section class="top-destinations" id="grid">
+  <div class="Cards" data-name="Leh Ladakh Kashmir">
+    <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&q=80" alt="Leh" />
+    <h1>Leh</h1>
+    <p class="shortPara">White Paradise in Ladakh</p>
+    <div class="sep"></div>
+    <a href="#" class="Explore">Explore</a>
+  </div>
+  <div class="Cards" data-name="Ooty Tamil Nadu South India">
+    <img src="https://images.unsplash.com/photo-1574482620811-1aa16ffe3c82?w=400&q=80" alt="Ooty" />
+    <h1>Ooty</h1>
+    <p class="shortPara">Queen of Hill Stations</p>
+    <div class="sep"></div>
+    <a href="#" class="Explore">Explore</a>
+  </div>
+  <div class="Cards" data-name="Coorg Scotland India Karnataka coffee">
+    <img src="https://images.unsplash.com/photo-1600348712270-a45c43015e04?w=400&q=80" alt="Coorg" />
+    <h1>Coorg</h1>
+    <p class="shortPara">Scotland of India</p>
+    <div class="sep"></div>
+    <a href="#" class="Explore">Explore</a>
+  </div>
+  <div class="Cards" data-name="Shimla Himachal Pradesh snow">
+    <img src="https://images.unsplash.com/photo-1597916829826-02e5bb4a54e0?w=400&q=80" alt="Shimla" />
+    <h1>Shimla</h1>
+    <p class="shortPara">Hub of Natural Boundaries and Winter Sports</p>
+    <div class="sep"></div>
+    <a href="#" class="Explore">Explore</a>
+  </div>
+  <div class="Cards" data-name="Pangi Valley Himalayas hidden gem">
+    <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=400&q=80" alt="Pangi Valley" />
+    <h1>Pangi Valley</h1>
+    <p class="shortPara">Hidden Gem in the Himalayas</p>
+    <div class="sep"></div>
+    <a href="#" class="Explore">Explore</a>
+  </div>
+  <div class="Cards" data-name="Gulmarg Kashmir snow skiing">
+    <img src="https://images.unsplash.com/photo-1605649487212-47bdab064df7?w=400&q=80" alt="Gulmarg" />
+    <h1>Gulmarg</h1>
+    <p class="shortPara">Heaven in the White Hills of Kashmir</p>
+    <div class="sep"></div>
+    <a href="#" class="Explore">Explore</a>
+  </div>
+  <div class="Cards" data-name="Kodaikanal lake Tamil Nadu">
+    <img src="https://images.unsplash.com/photo-1589308078059-be1415eab4c3?w=400&q=80" alt="Kodaikanal" />
+    <h1>Kodaikanal</h1>
+    <p class="shortPara">Famous for the Star-Shaped Kodaikanal Lake</p>
+    <div class="sep"></div>
+    <a href="#" class="Explore">Explore</a>
+  </div>
+  <div class="Cards" data-name="Kalpa Kinner Kailash Himachal">
+    <img src="https://images.unsplash.com/photo-1553697388-94e804e2f0f6?w=400&q=80" alt="Kalpa" />
+    <h1>Kalpa</h1>
+    <p class="shortPara">Gateway to Kinner Kailash</p>
+    <div class="sep"></div>
+    <a href="#" class="Explore">Explore</a>
+  </div>
+  <div class="Cards" data-name="Pahalgam Valley Shepherds Kashmir">
+    <img src="https://images.unsplash.com/photo-1562979314-bee7453e911c?w=400&q=80" alt="Pahalgam" />
+    <h1>Pahalgam</h1>
+    <p class="shortPara">Valley of Shepherds in Kashmir</p>
+    <div class="sep"></div>
+    <a href="#" class="Explore">Explore</a>
+  </div>
+  <div class="no-results" id="noResults">No destinations found. Try a different search.</div>
+</section>
+
+<!-- WHY MONTARA -->
+<section class="why" id="montara">
+  <h1>Why Choose Montara</h1>
+  <div class="why-grid">
+    <div class="why-card">
+      <h3>Curated Destinations</h3>
+      <p>Handpicked hill stations with the best experiences for every type of traveler.</p>
+    </div>
+    <div class="why-card">
+      <h3>Travel Insights</h3>
+      <p>Comprehensive travel insights covering the best time to visit, expert tips, and local information — all in one place.</p>
+    </div>
+    <div class="why-card">
+      <h3>Premium Experience</h3>
+      <p>A modern and visually engaging interface designed to make exploring destinations seamless and enjoyable.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta" id="tips">
+  <h1>Start Your Journey</h1>
+  <p>Discover amazing hill stations with Montara.</p>
+  <a href="#destinations"><button>Explore Now</button></a>
+</section>
+
+<!-- GALLERY WITH LIGHTBOX -->
+<section class="demo-gallery">
+  <h2>Leh Gallery <span class="js-badge">Lightbox JS</span></h2>
+  <p class="sub">Click any photo to open full-screen view with prev/next navigation</p>
+  <div class="gallery-grid" id="galleryGrid">
+    <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80" alt="Leh 1" />
+    <img src="https://images.unsplash.com/photo-1598091383021-15ddea10925d?w=600&q=80" alt="Leh 2" />
+    <img src="https://images.unsplash.com/photo-1553697388-94e804e2f0f6?w=600&q=80" alt="Leh 3" />
+    <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600&q=80" alt="Leh 4" />
+    <img src="https://images.unsplash.com/photo-1562979314-bee7453e911c?w=600&q=80" alt="Leh 5" />
+    <img src="https://images.unsplash.com/photo-1605649487212-47bdab064df7?w=600&q=80" alt="Leh 6" />
+    <img src="https://images.unsplash.com/photo-1597916829826-02e5bb4a54e0?w=600&q=80" alt="Leh 7" />
+    <img src="https://images.unsplash.com/photo-1574482620811-1aa16ffe3c82?w=600&q=80" alt="Leh 8" />
+  </div>
+</section>
+
+<!-- CONTACT FORM -->
+<section class="contact-section" id="contact">
+  <h2>Plan Your Trip <span class="js-badge">Form Validation JS</span></h2>
+  <p class="sub">Fill in your details and we'll help you plan the perfect hill station getaway</p>
+  <div class="form-grid" id="contactForm">
+    <div class="form-group">
+      <label>Full Name</label>
+      <input type="text" id="fname" placeholder="Rashi Kumari" />
+      <span class="field-error" id="fnameErr"></span>
+    </div>
+    <div class="form-group">
+      <label>Email Address</label>
+      <input type="email" id="femail" placeholder="rashi@email.com" />
+      <span class="field-error" id="femailErr"></span>
+    </div>
+    <div class="form-group">
+      <label>Destination</label>
+      <input type="text" id="fdest" placeholder="e.g. Leh, Shimla..." />
+      <span class="field-error" id="fdestErr"></span>
+    </div>
+    <div class="form-group">
+      <label>Travel Date</label>
+      <input type="date" id="fdate" />
+      <span class="field-error" id="fdateErr"></span>
+    </div>
+    <div class="form-group full">
+      <label>Message</label>
+      <textarea id="fmsg" placeholder="Tell us about your travel plans..."></textarea>
+      <span class="field-error" id="fmsgErr"></span>
+    </div>
+    <button class="submit-btn" id="submitBtn" onclick="validateForm()">Send Message</button>
+    <div class="success-msg" id="successMsg">
+      ✓ Message sent! We'll get back to you within 24 hours.
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <h2>Montara</h2>
+      <p>Discover the most beautiful hill stations with curated travel experiences and modern exploration.</p>
+    </div>
+    <div>
+      <h3>Explore</h3>
+      <ul>
+        <li><a href="#destinations">Destinations</a></li>
+        <li><a href="#montara">Why Montara</a></li>
+        <li><a href="#tips">Travel Tips</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Top Places</h3>
+      <ul>
+        <li><a href="#">Leh</a></li>
+        <li><a href="#">Ooty</a></li>
+        <li><a href="#">Shimla</a></li>
+        <li><a href="#">Coorg</a></li>
+        <li><a href="#">Gulmarg</a></li>
+        <li><a href="#">Pahalgam</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Connect</h3>
+      <div class="footer-icons">
+        <a href="https://www.linkedin.com/in/rashi-kumari-15987a321/" target="_blank">LinkedIn</a>
+        <a href="https://github.com/RashiSingh1" target="_blank">GitHub</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 Montara | Designed by Rashi</div>
+</footer>
+
+<script>
+  // ── 1. SCROLL PROGRESS BAR ──
+  window.addEventListener('scroll', () => {
+    const scrolled = window.scrollY;
+    const total = document.documentElement.scrollHeight - window.innerHeight;
+    document.getElementById('progressBar').style.width = (scrolled / total * 100) + '%';
+  });
+
+  // ── 2. HAMBURGER MENU ──
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+  });
+
+  // ── 3. SCROLL FADE-IN (IntersectionObserver) ──
+  const cards = document.querySelectorAll('.Cards');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  cards.forEach(card => observer.observe(card));
+
+  // ── 4. LIVE SEARCH / FILTER ──
+  const searchInput = document.getElementById('searchInput');
+  const searchCount = document.getElementById('searchCount');
+  const noResults = document.getElementById('noResults');
+
+  searchInput.addEventListener('input', function () {
+    const query = this.value.toLowerCase().trim();
+    let visible = 0;
+    cards.forEach(card => {
+      const name = card.getAttribute('data-name').toLowerCase();
+      const show = name.includes(query);
+      card.style.display = show ? '' : 'none';
+      if (show) visible++;
+    });
+    searchCount.textContent = visible + ' destination' + (visible !== 1 ? 's' : '');
+    noResults.classList.toggle('show', visible === 0);
+  });
+
+  // ── 5. IMAGE LIGHTBOX ──
+  const galleryImgs = document.querySelectorAll('#galleryGrid img');
+  const lightbox = document.getElementById('lightbox');
+  const lbImg = document.getElementById('lbImg');
+  const lbCaption = document.getElementById('lbCaption');
+  let currentIdx = 0;
+
+  function openLightbox(idx) {
+    currentIdx = idx;
+    lbImg.src = galleryImgs[idx].src;
+    lbCaption.textContent = (idx + 1) + ' / ' + galleryImgs.length;
+    lightbox.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLightbox() {
+    lightbox.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+  galleryImgs.forEach((img, i) => img.addEventListener('click', () => openLightbox(i)));
+  document.getElementById('lbClose').addEventListener('click', closeLightbox);
+  document.getElementById('lbPrev').addEventListener('click', () => openLightbox((currentIdx - 1 + galleryImgs.length) % galleryImgs.length));
+  document.getElementById('lbNext').addEventListener('click', () => openLightbox((currentIdx + 1) % galleryImgs.length));
+  lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+  document.addEventListener('keydown', (e) => {
+    if (!lightbox.classList.contains('active')) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') openLightbox((currentIdx - 1 + galleryImgs.length) % galleryImgs.length);
+    if (e.key === 'ArrowRight') openLightbox((currentIdx + 1) % galleryImgs.length);
+  });
+
+  // ── 6. CONTACT FORM VALIDATION ──
+  function validateForm() {
+    let valid = true;
+    function check(id, errId, test, msg) {
+      const el = document.getElementById(id);
+      const err = document.getElementById(errId);
+      if (!test(el.value.trim())) {
+        err.textContent = msg;
+        el.classList.add('err');
+        valid = false;
+      } else {
+        err.textContent = '';
+        el.classList.remove('err');
+      }
+    }
+    check('fname', 'fnameErr', v => v.length >= 2, 'Please enter your full name.');
+    check('femail', 'femailErr', v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), 'Please enter a valid email address.');
+    check('fdest', 'fdestErr', v => v.length >= 2, 'Please enter a destination.');
+    check('fdate', 'fdateErr', v => v !== '', 'Please select a travel date.');
+    check('fmsg', 'fmsgErr', v => v.length >= 10, 'Message should be at least 10 characters.');
+
+    if (valid) {
+      document.getElementById('successMsg').classList.add('show');
+      document.getElementById('submitBtn').style.display = 'none';
+      ['fname','femail','fdest','fdate','fmsg'].forEach(id => document.getElementById(id).value = '');
+    }
+  }
+</script>
+</body>
+</html>

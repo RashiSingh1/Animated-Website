@@ -150,14 +150,6 @@ code .
 
 ---
 
-## 🔮 Future Plans
-
-- [ ] Add preloader animation
-- [ ] Improve mobile touch interactions
-- [ ] Add more page sections
-
----
-
 ## 👩‍💻 Author
 
 **Rashi Kumari**

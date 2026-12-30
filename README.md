@@ -1,4 +1,4 @@
-# 🎬 Animated Website — Two Good Co. Inspired
+#  Animated Website — Two Good Co. Inspired
 
 > A modern animated and fully responsive website inspired by Two Good Co., built with HTML, CSS, and JavaScript featuring smooth scroll animations and immersive UI interactions.
 
@@ -11,13 +11,13 @@
 
 ---
 
-## 🌐 Live Demo
+## Live Demo
 
 **[animated-website-pi-ochre.vercel.app](https://animated-website-pi-ochre.vercel.app/)**
 
 ---
 
-## 📖 About
+## About
 
 A frontend challenge project recreating the aesthetic and interactions of the **Two Good Co.** website. The focus was on mastering GSAP ScrollTrigger animations, Locomotive Scroll integration, parallax image effects, and custom cursor interactions — all without any frontend framework.
 
@@ -25,20 +25,20 @@ Key challenge: making Locomotive Scroll and GSAP ScrollTrigger work together cor
 
 ---
 
-## ✨ Features
+##  Features
 
-- 🚂 **Locomotive Scroll** — Smooth scroll with lerp effect on desktop
-- 🎬 **GSAP + ScrollTrigger** — Scroll-driven animations throughout the page
-- 🖼️ **Parallax Images** — Hero and section images scroll at different speeds using `data-scroll-speed`
-- 🖱️ **Custom Cursor** — Pink circular cursor that scales in/out on hover over product cards
-- 🔼 **Navbar Scroll Animation** — Logo and nav links animate out as user scrolls down
-- 📱 **Mobile Responsive** — Locomotive disabled on mobile; native scroll + GSAP used instead
-- 🃏 **Expandable Cards** — Product detail cards expand on hover with CSS transition
-- 💡 **Page Load Animation** — Hero text and image fade/slide in on load
+-  **Locomotive Scroll** — Smooth scroll with lerp effect on desktop
+-  **GSAP + ScrollTrigger** — Scroll-driven animations throughout the page
+-  **Parallax Images** — Hero and section images scroll at different speeds using `data-scroll-speed`
+-  **Custom Cursor** — Pink circular cursor that scales in/out on hover over product cards
+-  **Navbar Scroll Animation** — Logo and nav links animate out as user scrolls down
+-  **Mobile Responsive** — Locomotive disabled on mobile; native scroll + GSAP used instead
+-  **Expandable Cards** — Product detail cards expand on hover with CSS transition
+-  **Page Load Animation** — Hero text and image fade/slide in on load
 
 ---
 
-## 🛠️ Tech Stack
+##  Tech Stack
 
 | Technology | Usage |
 |-----------|-------|
@@ -54,7 +54,7 @@ Key challenge: making Locomotive Scroll and GSAP ScrollTrigger work together cor
 
 ---
 
-## 📁 Project Structure
+##  Project Structure
 
 ```
 Animated-Website/
@@ -65,7 +65,7 @@ Animated-Website/
 
 ---
 
-## ⚙️ Key Implementation Details
+##  Key Implementation Details
 
 ### Locomotive + ScrollTrigger Integration
 ```javascript
@@ -108,7 +108,7 @@ gsap.utils.toArray("#image-container img, .elem img").forEach((img) => {
 
 ---
 
-## 🚀 Getting Started
+##  Getting Started
 
 ```bash
 # Clone the repo
@@ -123,7 +123,7 @@ code .
 
 ---
 
-## 📸 Screenshots
+##  Screenshots
 
 <img width="1920" height="891" alt="2026-05-31 (6)" src="https://github.com/user-attachments/assets/05100fdc-0d1c-498e-8b1e-b4c036d4d490" />
 
@@ -140,7 +140,7 @@ code .
 
 ---
 
-## 🎯 What I Learned
+##  What I Learned
 
 - Integrating GSAP ScrollTrigger with Locomotive Scroll using `scrollerProxy`
 - Building a mobile fallback when smooth scroll libraries don't work on touch devices
@@ -150,10 +150,9 @@ code .
 
 ---
 
-## 👩‍💻 Author
+##  Author
 
 **Rashi Kumari**
-- GitHub: [@RashiSingh1](https://github.com/RashiSingh1)
 - LinkedIn: [linkedin.com/in/rashi-kumari-15987a321](https://www.linkedin.com/in/rashi-kumari-15987a321/)
 
 ---
@@ -164,4 +163,3 @@ This project is open source and available under the [MIT License](LICENSE).
 
 ---
 
-⭐ **If you found this helpful, please give it a star!**
